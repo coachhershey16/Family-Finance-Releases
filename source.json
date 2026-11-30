@@ -9,7 +9,16 @@
       "developerName": "Bryton Cole",
       "localizedDescription": "Family Finance.",
       "minOSVersion": "17.0",
-      "versions": []
+      "versions": [
+        {
+          "version": "0.1.0",
+          "buildVersion": "1",
+          "date": "2026-11-30T21:46:59Z",
+          "size": 492323,
+          "downloadURL": "https://github.com/coachhershey16/Family-Finance-Releases/releases/download/v0.1.0-1/FamilyFinance.ipa",
+          "minOSVersion": "17.0"
+        }
+      ]
     }
   ],
   "news": []
