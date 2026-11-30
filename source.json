@@ -1,0 +1,16 @@
+{
+  "name": "Family Finance",
+  "identifier": "com.brytoncole.familyfinance.source",
+  "sourceURL": "https://raw.githubusercontent.com/coachhershey16/Family-Finance-Releases/main/source.json",
+  "apps": [
+    {
+      "name": "Family Finance",
+      "bundleIdentifier": "com.brytoncole.familyfinance",
+      "developerName": "Bryton Cole",
+      "localizedDescription": "Family Finance.",
+      "minOSVersion": "17.0",
+      "versions": []
+    }
+  ],
+  "news": []
+}

@@ -1,0 +1,88 @@
+name: Validate source
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate source.json
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          import sys
+          from pathlib import Path
+
+          download_url = re.compile(
+              r"^https://github\.com/coachhershey16/Family-Finance-Releases/releases/download/[^/]+/FamilyFinance\.ipa$"
+          )
+
+          def fail(message):
+              print(message, file=sys.stderr)
+              sys.exit(1)
+
+          try:
+              data = json.loads(Path("source.json").read_text(encoding="utf-8"))
+          except json.JSONDecodeError as exc:
+              fail(f"source.json is not valid JSON: {exc}")
+
+          def require(obj, key, expected, where):
+              if not isinstance(obj, dict) or key not in obj:
+                  fail(f"Missing required key {where}.{key}")
+              value = obj[key]
+              if not isinstance(value, expected) or (
+                  expected is int and isinstance(value, bool)
+              ):
+                  fail(f"{where}.{key} has the wrong type")
+              return value
+
+          if not isinstance(data, dict):
+              fail("source.json must be a JSON object")
+
+          for key in ("name", "identifier", "sourceURL"):
+              value = require(data, key, str, "source")
+              if not value.strip():
+                  fail(f"source.{key} must be a non-empty string")
+
+          apps = require(data, "apps", list, "source")
+          if not apps:
+              fail("source.apps must contain the Family Finance app")
+
+          for index, app in enumerate(apps):
+              where = f"apps[{index}]"
+              if not isinstance(app, dict):
+                  fail(f"{where} must be an object")
+              for key in ("name", "bundleIdentifier", "developerName", "minOSVersion"):
+                  value = require(app, key, str, where)
+                  if not value.strip():
+                      fail(f"{where}.{key} must be a non-empty string")
+              versions = require(app, "versions", list, where)
+              for vindex, version in enumerate(versions):
+                  vwhere = f"{where}.versions[{vindex}]"
+                  if not isinstance(version, dict):
+                      fail(f"{vwhere} must be an object")
+                  for key in ("version", "buildVersion", "date", "downloadURL", "minOSVersion"):
+                      value = require(version, key, str, vwhere)
+                      if not value.strip():
+                          fail(f"{vwhere}.{key} must be a non-empty string")
+                  if version["minOSVersion"] != "17.0":
+                      fail(f"{vwhere}.minOSVersion must be 17.0")
+                  size = require(version, "size", int, vwhere)
+                  if size < 0:
+                      fail(f"{vwhere}.size must be a non-negative integer")
+                  if not download_url.fullmatch(version["downloadURL"]):
+                      fail(
+                          f"{vwhere}.downloadURL must be "
+                          "https://github.com/coachhershey16/Family-Finance-Releases/releases/download/<tag>/FamilyFinance.ipa"
+                      )
+
+          print("source.json is valid JSON with the required keys")
+          PY
