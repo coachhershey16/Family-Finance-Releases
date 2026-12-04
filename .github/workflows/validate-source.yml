@@ -56,14 +56,38 @@ jobs:
           if not apps:
               fail("source.apps must contain the Family Finance app")
 
+          icon_url = (
+              "https://raw.githubusercontent.com/coachhershey16/"
+              "Family-Finance-Releases/main/icon.png"
+          )
+          icon_path = Path("icon.png")
+          if not icon_path.is_file():
+              fail("icon.png is missing")
+          icon_bytes = icon_path.read_bytes()
+          if icon_bytes[:8] != b"\x89PNG\r\n\x1a\n" or len(icon_bytes) < 24:
+              fail("icon.png must be a PNG")
+          width = int.from_bytes(icon_bytes[16:20], "big")
+          height = int.from_bytes(icon_bytes[20:24], "big")
+          if (width, height) != (512, 512):
+              fail(f"icon.png must be 512x512, got {width}x{height}")
+
           for index, app in enumerate(apps):
               where = f"apps[{index}]"
               if not isinstance(app, dict):
                   fail(f"{where} must be an object")
-              for key in ("name", "bundleIdentifier", "developerName", "minOSVersion"):
+              for key in (
+                  "name",
+                  "bundleIdentifier",
+                  "developerName",
+                  "localizedDescription",
+                  "iconURL",
+                  "minOSVersion",
+              ):
                   value = require(app, key, str, where)
                   if not value.strip():
                       fail(f"{where}.{key} must be a non-empty string")
+              if app["iconURL"] != icon_url:
+                  fail(f"{where}.iconURL must be {icon_url}")
               versions = require(app, "versions", list, where)
               for vindex, version in enumerate(versions):
                   vwhere = f"{where}.versions[{vindex}]"

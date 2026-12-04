@@ -8,6 +8,7 @@
       "bundleIdentifier": "com.brytoncole.familyfinance",
       "developerName": "Bryton Cole",
       "localizedDescription": "Family Finance.",
+      "iconURL": "https://raw.githubusercontent.com/coachhershey16/Family-Finance-Releases/main/icon.png",
       "minOSVersion": "17.0",
       "versions": [
         {
