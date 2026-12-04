@@ -6,9 +6,9 @@ Add this source in SideStore:
 
 https://raw.githubusercontent.com/coachhershey16/Family-Finance-Releases/main/source.json
 
-It holds only the app file, with no code or data. Finished unsigned `.ipa` files are GitHub Release assets. `source.json` is the only manifest.
+It holds the SideStore manifest and the app icon, with no app code or data. Finished unsigned `.ipa` files are GitHub Release assets. `source.json` is the only manifest. `icon.png` is a 512×512 PNG, and `apps[0].iconURL` points at its raw GitHub URL. SideStore requires that `iconURL` to decode the source.
 
-No release has been published, so `apps[0].versions` is empty. A release script prepends one object at the start of that array (newest first):
+A release script prepends one object at the start of `apps[0].versions` (newest first):
 
 ```json
 {
